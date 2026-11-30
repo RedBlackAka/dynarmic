@@ -2321,8 +2321,6 @@ void EmitX64::EmitVectorMinU64(EmitContext& ctx, IR::Inst* inst) {
 
 void EmitX64::EmitVectorMultiply8(EmitContext& ctx, IR::Inst* inst) {
     auto args = ctx.reg_alloc.GetArgumentInfo(inst);
-    if (code.HasHostFeature(HostFeature::AVX)) {
-        const Xbyak::Xmm a = ctx.reg_alloc.UseScratchXmm(args[0]);
     const Xbyak::Xmm b = ctx.reg_alloc.UseScratchXmm(args[1]);
     const Xbyak::Xmm tmp_a = ctx.reg_alloc.ScratchXmm();
     const Xbyak::Xmm tmp_b = ctx.reg_alloc.ScratchXmm();
