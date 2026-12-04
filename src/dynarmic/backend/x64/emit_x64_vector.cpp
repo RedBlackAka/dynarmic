@@ -2322,10 +2322,10 @@ void EmitX64::EmitVectorMinU64(EmitContext& ctx, IR::Inst* inst) {
 void EmitX64::EmitVectorMultiply8(EmitContext& ctx, IR::Inst* inst) {
     auto args = ctx.reg_alloc.GetArgumentInfo(inst);
     if (code.HasHostFeature(HostFeature::AVX)) {
-        const Xbyak::Xmm a = ctx.reg_alloc.UseScratchXmm(code, args[0]);
-        const Xbyak::Xmm b = ctx.reg_alloc.UseScratchXmm(code, args[1]);
-        const Xbyak::Xmm tmp_a = ctx.reg_alloc.ScratchXmm(code);
-        const Xbyak::Xmm tmp_b = ctx.reg_alloc.ScratchXmm(code);
+        const Xbyak::Xmm a = ctx.reg_alloc.UseScratchXmm(args[0]);
+        const Xbyak::Xmm b = ctx.reg_alloc.UseScratchXmm(args[1]);
+        const Xbyak::Xmm tmp_a = ctx.reg_alloc.ScratchXmm();
+        const Xbyak::Xmm tmp_b = ctx.reg_alloc.ScratchXmm();
 
         code.vbroadcastss(tmp_b, code.Const(dword, 0x00ff'00ff));
         code.vpmullw(tmp_a, b, a);
@@ -2335,12 +2335,12 @@ void EmitX64::EmitVectorMultiply8(EmitContext& ctx, IR::Inst* inst) {
         code.vpsllw(a, a, 8);
         code.vpor(a, tmp_a, a);
 
-        ctx.reg_alloc.DefineValue(code, inst, a);
+        ctx.reg_alloc.DefineValue(inst, a);
     } else {
-        const Xbyak::Xmm a = ctx.reg_alloc.UseScratchXmm(code, args[0]);
-        const Xbyak::Xmm b = ctx.reg_alloc.UseScratchXmm(code, args[1]);
-        const Xbyak::Xmm tmp_a = ctx.reg_alloc.ScratchXmm(code);
-        const Xbyak::Xmm tmp_b = ctx.reg_alloc.ScratchXmm(code);
+        const Xbyak::Xmm a = ctx.reg_alloc.UseScratchXmm(args[0]);
+        const Xbyak::Xmm b = ctx.reg_alloc.UseScratchXmm(args[1]);
+        const Xbyak::Xmm tmp_a = ctx.reg_alloc.ScratchXmm();
+        const Xbyak::Xmm tmp_b = ctx.reg_alloc.ScratchXmm();
 
         code.movdqa(tmp_a, a);
         code.movdqa(tmp_b, b);
@@ -2352,7 +2352,7 @@ void EmitX64::EmitVectorMultiply8(EmitContext& ctx, IR::Inst* inst) {
         code.psllw(tmp_a, 8);
         code.por(a, tmp_a);
 
-        ctx.reg_alloc.DefineValue(code, inst, a);
+        ctx.reg_alloc.DefineValue(inst, a);
     }
 }
 
