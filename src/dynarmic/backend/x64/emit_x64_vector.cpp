@@ -2322,37 +2322,41 @@ void EmitX64::EmitVectorMinU64(EmitContext& ctx, IR::Inst* inst) {
 void EmitX64::EmitVectorMultiply8(EmitContext& ctx, IR::Inst* inst) {
     auto args = ctx.reg_alloc.GetArgumentInfo(inst);
     if (code.HasHostFeature(HostFeature::AVX)) {
-        const Xbyak::Xmm a = ctx.reg_alloc.UseScratchXmm(args[0]);
-        const Xbyak::Xmm b = ctx.reg_alloc.UseScratchXmm(args[1]);
-        const Xbyak::Xmm tmp_a = ctx.reg_alloc.ScratchXmm();
-        const Xbyak::Xmm tmp_b = ctx.reg_alloc.ScratchXmm();
+        const Xbyak::Xmm tmp0 = ctx.reg_alloc.UseScratchXmm(args[0]);
+        const Xbyak::Xmm tmp1 = ctx.reg_alloc.UseScratchXmm(args[1]);
+        const Xbyak::Xmm tmp2 = ctx.reg_alloc.ScratchXmm();
+        const Xbyak::Xmm tmp3 = ctx.reg_alloc.ScratchXmm();
 
-        code.vbroadcastss(tmp_b, code.Const(dword, 0x00ff'00ff));
-        code.vpmullw(tmp_a, b, a);
-        code.vpandn(a, tmp_b, a);
-        code.vpand(tmp_a, tmp_a, tmp_b);
-        code.vpmaddubsw(a, b, a);
-        code.vpsllw(a, a, 8);
-        code.vpor(a, tmp_a, a);
+        code.vbroadcastss(tmp3, code.Const(dword, 0x00ff'00ff));
+        code.vpmullw(tmp2, tmp1, tmp0);
+        code.vpandn(tmp0, tmp3, tmp0);
+        code.vpand(tmp2, tmp2, tmp3);
+        code.vpmaddubsw(tmp0, tmp1, tmp0);
+        code.vpsllw(tmp0, tmp0, 8);
+        code.vpor(tmp0, tmp2, tmp0);
 
-        ctx.reg_alloc.DefineValue(inst, a);
+        ctx.reg_alloc.DefineValue(inst, tmp0);
     } else {
-        const Xbyak::Xmm a = ctx.reg_alloc.UseScratchXmm(args[0]);
-        const Xbyak::Xmm b = ctx.reg_alloc.UseScratchXmm(args[1]);
-        const Xbyak::Xmm tmp_a = ctx.reg_alloc.ScratchXmm();
-        const Xbyak::Xmm tmp_b = ctx.reg_alloc.ScratchXmm();
+        const Xbyak::Xmm tmp0 = ctx.reg_alloc.UseScratchXmm(args[0]);
+        const Xbyak::Xmm tmp1 = ctx.reg_alloc.UseScratchXmm(args[1]);
+        const Xbyak::Xmm tmp2 = ctx.reg_alloc.ScratchXmm();
+        const Xbyak::Xmm tmp3 = ctx.reg_alloc.ScratchXmm();
+        const Xbyak::Xmm tmp4 = ctx.reg_alloc.ScratchXmm();
 
-        code.movdqa(tmp_a, a);
-        code.movdqa(tmp_b, b);
-        code.pmullw(a, b);
-        code.psrlw(tmp_a, 8);
-        code.psrlw(tmp_b, 8);
-        code.pmullw(tmp_a, tmp_b);
-        code.pand(a, code.Const(xword, 0x00FF00FF00FF00FF, 0x00FF00FF00FF00FF));
-        code.psllw(tmp_a, 8);
-        code.por(a, tmp_a);
+        code.movdqa(tmp2, tmp0);
+        code.movdqa(tmp3, tmp1);
+        code.movdqa(tmp4, code.Const(xword, 0x00FF00FF00FF00FF, 0x00FF00FF00FF00FF));
+        code.punpckhbw(tmp2, tmp2);
+        code.punpckhbw(tmp3, tmp3);
+        code.punpcklbw(tmp0, tmp0);
+        code.punpcklbw(tmp1, tmp1);
+        code.pmullw(tmp3, tmp2);
+        code.pmullw(tmp0, tmp1);
+        code.pand(tmp3, tmp4);
+        code.pand(tmp0, tmp4);
+        code.packuswb(tmp0, tmp3);
 
-        ctx.reg_alloc.DefineValue(inst, a);
+        ctx.reg_alloc.DefineValue(inst, tmp0);
     }
 }
 
