@@ -2352,7 +2352,7 @@ void EmitX64::EmitVectorMultiply8(EmitContext& ctx, IR::Inst* inst) {
         code.psllw(tmp_a, 8);
         code.por(a, tmp_a);
 
-        cctx.reg_alloc.DefineValue(code, inst, a);
+        ctx.reg_alloc.DefineValue(code, inst, a);
     }
 }
 
